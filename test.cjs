@@ -37,6 +37,24 @@ async function run(){
  for(let i=0;i<30;i++){await key('Enter');await type('line '+i)}
  const [h,sh]=await box.evaluate(el=>[el.clientHeight,el.scrollHeight]);assert(h===10*22+8&&sh>h);assert.equal(await count(),0)
  await p.getByText('Send',{exact:true}).click();assert.equal(await count(),1)
+ await p.evaluate(()=>{
+   const row=document.createElement('div');row.dataset.slot='composer-trailing-actions'
+   row.style='display:flex;justify-content:flex-end;gap:2px'
+   row.innerHTML='<button type="button" class="portal-composer-queue" aria-label="Queue message"><svg width="16"></svg></button><button type="button" class="portal-composer-stop">Stop</button>'
+   document.querySelector('form').append(row)
+   window.actions=[]
+   row.firstChild.onclick=e=>{actions.push('queue');e.currentTarget.remove()}
+   row.lastChild.onclick=()=>actions.push('stop')
+ })
+ const q=p.getByRole('button',{name:'Queue message'}),stop=p.getByRole('button',{name:'Stop'})
+ const a=await stop.boundingBox(),b=await q.boundingBox()
+ assert(a.x+a.width<b.x,'Stop must sit left of Queue')
+ assert.equal(await q.evaluate(el=>getComputedStyle(el,'::after').content),'"Queue"')
+ await q.click();assert.deepEqual(await p.evaluate(()=>actions),['queue'])
+ assert.equal((await stop.boundingBox()).x,a.x,'Stop must not jump under pointer')
+ await p.mouse.click(b.x+b.width/2,b.y+b.height/2);await stop.click()
+ assert.deepEqual(await p.evaluate(()=>actions),['queue','stop']);assert.equal(await count(),1)
+ console.log('PASS: native Queue and Stop separate; repeat click safe')
  await p.locator('textarea').focus();await key('Enter');assert.equal(await p.locator('textarea').inputValue(),'\n')
  await p.evaluate(()=>window.cleanup());assert.equal(await inset(),19);console.log('Expanded top inset: 19px native vs 6px compact');await box.focus();await key('Enter');assert.equal(await count(),2)
  console.log('PASS: code indentation, blank lines, Shift+Enter, no keyboard send/queue, IME, 30 more lines, click submit, unrelated field, unload. Heights:',h,sh)

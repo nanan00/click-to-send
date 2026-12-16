@@ -16,6 +16,7 @@ No build, npm install or Hermes core edits are required. To restore the original
 ## What changes
 
 - Enter and Shift+Enter insert line breaks in the chat editor. Modified Enter shortcuts and Ctrl/Cmd+Shift+K are blocked there to prevent keyboard submission or queue actions. Use the mouse for suggestions normally accepted with Enter.
+- While Hermes is responding, type a follow-up and click **Queue** at the far right. **Stop** stays to its left, even after the draft clears. Hermes controls when queuing is available and delivers the queued messages.
 - The editor starts at one line and expands to ten visible lines, then scrolls internally. Small windows may scroll sooner. This is not a limit on message length.
 - The rotating placeholder is hidden, excess spacing above multiline drafts is reduced, and the attachment button stays with the bottom controls.
 

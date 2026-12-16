@@ -9,6 +9,34 @@ export default {
       [data-slot="composer-root"] .portal-composer-placeholder {
         display: none !important;
       }
+      /* Keep the native queue handler and reserve its spot after a click so
+         a double-click cannot land on Stop when the draft clears. */
+      [data-slot="composer-root"] [data-slot="composer-trailing-actions"]:has(> .portal-composer-stop) {
+        & > .portal-composer-queue,
+        &:not(:has(> .portal-composer-queue))::after {
+          order: 1;
+          flex: 0 0 4rem !important;
+          box-sizing: border-box;
+          margin-inline-start: 4px;
+        }
+        &:not(:has(> .portal-composer-queue))::after { content: ""; }
+        & > .portal-composer-queue {
+          width: 4rem !important;
+          height: var(--composer-control-size, 2.25rem);
+          padding: 0 !important;
+          background: var(--portal-surface-brand) !important;
+          color: var(--portal-text-on-brand) !important;
+        }
+        & > .portal-composer-queue:hover:enabled {
+          background: var(--portal-surface-brand-hover) !important;
+        }
+        & > .portal-composer-queue svg { display: none; }
+        & > .portal-composer-queue::after {
+          content: "Queue";
+          font-size: 0.8125rem;
+          font-weight: 600;
+        }
+      }
       /* Empty queue and attachment tracks otherwise each add a grid gap. */
       [data-slot="composer-root"] [data-slot="composer-surface"]:has(.portal-composer-body[data-expanded]:not([data-dictating],[data-voice-active])):not(:has(.portal-composer-queued,[data-slot="composer-attachments"])) {
         padding-top: 2px !important;
